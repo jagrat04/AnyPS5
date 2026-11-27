@@ -660,6 +660,20 @@ void APS5_VABI _ZN7WebCore20LegacySchemeRegistry40setDomainRelaxationForbiddenFo
     }
 }
 
+namespace NKWebKit {
+
+bool IsDomainRelaxationForbiddenForURLScheme(std::string_view scheme) {
+    std::lock_guard lock(g_schemeMutex);
+    std::string lower;
+    lower.reserve(scheme.size());
+    for (char c : scheme) {
+        lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    }
+    return std::find(g_domainRelaxationForbiddenSchemes.begin(), g_domainRelaxationForbiddenSchemes.end(), lower) != g_domainRelaxationForbiddenSchemes.end();
+}
+
+}
+
 void APS5_VABI _ZN7WebCore20LegacySchemeRegistry49registerURLSchemeAsBypassingContentSecurityPolicyERKN3WTF6StringE(const NKWebKit::WtfAbi::String& scheme) {
     std::lock_guard lock(g_schemeMutex);
     AddScheme(g_cspBypassingSchemes, scheme.impl);
